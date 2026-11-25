@@ -1,0 +1,432 @@
+/* ─────────────────────────────────────────────────────────────
+   Landing page
+   One container (.container, 1200px, shared with the navbar) so
+   every section starts on the same left edge.
+   ───────────────────────────────────────────────────────────── */
+
+.landing { overflow-x: clip; }
+
+/* ── Type roles ── */
+.l-h1 {
+  font-size: clamp(2.75rem, 5.6vw, 4.75rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+.l-h2 {
+  font-size: clamp(2rem, 3.6vw, 3.25rem);
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+}
+.l-h3 {
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+.l-lead {
+  font-size: clamp(1.0625rem, 1.25vw, 1.1875rem);
+  line-height: 1.6;
+  color: var(--text-2);
+  max-width: 58ch;
+}
+.l-body {
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--text-2);
+}
+
+/* ── Sections ── */
+.l-section { padding: clamp(88px, 10vw, 140px) 0; }
+.l-section--white {
+  background: var(--bg-raised);
+  border-block: 1px solid var(--rule);
+}
+.l-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 32px 80px;
+  align-items: end;
+  margin-bottom: clamp(48px, 6vw, 80px);
+}
+.l-head .l-lead { justify-self: end; }
+
+/* ── Text link with a drawn underline ── */
+.l-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: var(--text);
+  text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  padding-bottom: 2px;
+  transition: background-size 260ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .l-link:hover { background-size: 100% 1px; }
+}
+
+/* ─────────── Hero ─────────── */
+.hero {
+  position: relative;
+  padding: 148px 0 72px;
+}
+.hero-band {
+  position: relative;
+  min-height: 500px;
+  display: flex;
+  align-items: center;
+}
+.hero-copy {
+  position: relative;
+  z-index: 1;
+  max-width: 640px;
+}
+.hero-title { margin-bottom: 28px; }
+.hero-title .line {
+  display: block;
+  overflow: hidden;
+  /* room for Newsreader's descenders (g, p) inside the clip */
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+.hero-title .line > * { display: block; }
+.hero-lead { margin-bottom: 40px; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.hero-actions .btn { padding: 13px 22px; font-size: 14px; }
+
+.hero-points {
+  position: relative;
+  z-index: 1;
+  /* Three equal columns across the full container: every phrase gets the
+     same width and the dividers fall on the column boundaries. */
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 72px;
+  border-top: 1px solid var(--rule);
+  list-style: none;
+}
+.hero-points li {
+  padding: 20px 24px 0;
+  font-size: 0.9375rem;
+  color: var(--text-2);
+}
+.hero-points li:first-child { padding-left: 0; }
+.hero-points li + li { border-left: 1px solid var(--rule); }
+
+/* Full-width campus photo behind the copy */
+.hero-photo {
+  position: absolute;
+  z-index: 0;
+  margin: 0;
+  top: -88px;
+  bottom: -40px;
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  overflow: hidden;
+}
+.hero-photo img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  /* 112% wide, anchored left: crops the white fade baked into the source's right edge */
+  width: 112%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: left 45%;
+  filter: saturate(0.5) contrast(1.05) brightness(1.04) sepia(0.14);
+}
+.hero-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to bottom, rgba(247,245,239,0) 55%, var(--bg) 100%),
+    /* The copy column ends near the viewport centre at any width (centred 1200px container) */
+    linear-gradient(to right, var(--bg) 0%, var(--bg) 54%, rgba(247,245,239,0.45) 72%, rgba(247,245,239,0.06) 100%);
+}
+
+/* ─────────── About ─────────── */
+.about {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 48px 96px;
+  align-items: start;
+}
+.about .l-h2 { margin-bottom: 24px; }
+.pillars { list-style: none; border-bottom: 1px solid var(--rule); }
+.pillar {
+  display: grid;
+  gap: 8px;
+  padding: 28px 0;
+  border-top: 1px solid var(--rule);
+}
+
+/* ─────────── Events ─────────── */
+.events { list-style: none; border-bottom: 1px solid var(--rule); }
+.event {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 3fr);
+  gap: 24px 48px;
+  padding: 40px 0;
+  border-top: 1px solid var(--rule);
+  align-items: start;
+}
+.event-name {
+  font-size: clamp(1.75rem, 2.8vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  margin-bottom: 8px;
+}
+.event-sub { font-size: 0.9375rem; color: var(--text-2); margin-bottom: 16px; }
+.event-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.event-proof { display: grid; gap: 6px; }
+.event-figure {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(2.5rem, 3.6vw, 3.25rem);
+  line-height: 0.95;
+  color: var(--gold-display);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.event-proof-text { font-size: 0.875rem; line-height: 1.5; color: var(--text-2); max-width: 26ch; }
+.event-proof--quote .event-proof-text {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.25rem;
+  line-height: 1.35;
+  color: var(--text);
+  max-width: 22ch;
+}
+
+/* ─────────── Reach (navy peak) ─────────── */
+.reach { padding: clamp(96px, 11vw, 152px) 0; }
+.reach .l-h2 { margin-bottom: 40px; }
+.reach-statement {
+  font-size: clamp(1.5rem, 2.6vw, 2.25rem);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  max-width: 30ch;
+  color: var(--text-2);
+}
+.reach-statement strong {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  color: var(--gold-display);
+  font-variant-numeric: lining-nums;
+}
+.partners {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 12px 40px;
+  margin-top: clamp(56px, 7vw, 96px);
+  padding-top: 28px;
+  border-top: 1px solid var(--rule);
+}
+.partners dt { font-size: 0.875rem; color: var(--text-3); }
+.partners dd {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--text);
+}
+
+/* ─────────── Roles ─────────── */
+.roles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 64px;
+  list-style: none;
+}
+.role {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 24px;
+  align-items: start;
+  padding: 28px 0 32px;
+  border-top: 1px solid var(--rule);
+  color: inherit;
+  text-decoration: none;
+}
+.roles li:nth-last-child(-n + 2) .role { border-bottom: 1px solid var(--rule); }
+.role-name {
+  font-size: 1.375rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  justify-self: start;
+  background: linear-gradient(var(--gold), var(--gold)) 0 100% / 0 2px no-repeat;
+  transition: background-size 300ms var(--ease-out);
+}
+.role-desc { grid-column: 1; max-width: 46ch; }
+.role-arrow {
+  grid-column: 2;
+  grid-row: 1;
+  margin-top: 8px;
+  color: var(--gold-text);
+  transition: transform 260ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .role:hover .role-name { background-size: 100% 2px; }
+  .role:hover .role-arrow { transform: translateX(4px); }
+}
+
+/* ─────────── Steps ─────────── */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 48px;
+  list-style: none;
+  counter-reset: step;
+}
+.step { border-top: 1px solid var(--text); padding-top: 24px; }
+.step-num {
+  display: block;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 2.5rem;
+  line-height: 1;
+  color: var(--gold-display);
+  margin-bottom: 28px;
+  font-variant-numeric: lining-nums;
+}
+.step .l-h3 { margin-bottom: 8px; }
+
+/* ─────────── Closing ─────────── */
+.closing {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 32px 80px;
+  align-items: end;
+}
+.closing .l-lead { margin-bottom: 32px; }
+.closing-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.closing-actions .btn { padding: 13px 22px; font-size: 14px; }
+
+/* ─────────── Hero entrance: the page's one authored moment ───────────
+   Content is visible by default; motion is only added when the visitor
+   hasn't asked for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-title .line > * { animation: l-line 900ms var(--ease-entrance) both; }
+  .hero-title .line:nth-child(2) > * { animation-delay: 90ms; }
+  .hero-lead    { animation: l-rise 700ms var(--ease-entrance) 260ms both; }
+  .hero-actions { animation: l-rise 700ms var(--ease-entrance) 340ms both; }
+  .hero-points  { animation: l-fade 700ms var(--ease-out) 520ms both; }
+  .hero-photo img { animation: l-photo 1600ms var(--ease-out) both; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-photo img { animation: l-fade 400ms ease both; }
+}
+@keyframes l-line  { from { transform: translateY(108%); } }
+@keyframes l-rise  { from { opacity: 0; transform: translateY(12px); } }
+@keyframes l-fade  { from { opacity: 0; } }
+@keyframes l-photo { from { opacity: 0; transform: scale(1.05); } }
+
+/* ─────────── Responsive ─────────── */
+@media (max-width: 900px) {
+  .l-head, .about, .closing { grid-template-columns: minmax(0, 1fr); }
+  .l-head .l-lead { justify-self: start; }
+  .event { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 32px 0; }
+  .roles { grid-template-columns: minmax(0, 1fr); }
+  .roles li:nth-last-child(2) .role { border-bottom: 0; }
+  .steps { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .hero-band { min-height: 0; }
+  /* Narrow crops put the "Academic Block" sign behind the copy; frame the colonnade instead */
+  .hero-photo img { width: 100%; object-position: 78% 45%; }
+  .hero-photo::after {
+    background:
+      linear-gradient(to bottom, rgba(247,245,239,0) 55%, var(--bg) 100%),
+      linear-gradient(rgba(247,245,239,0.95), rgba(247,245,239,0.95));
+  }
+}
+@media (max-width: 600px) {
+  .hero { padding: 112px 0 56px; }
+  .hero-points { grid-template-columns: minmax(0, 1fr); margin-top: 48px; }
+  .hero-points li { padding: 14px 0 0; }
+  .hero-points li + li { border-left: 0; }
+  .hero-actions .btn, .closing-actions .btn { flex: 1 1 100%; }
+}
+
+/* ─────────── Scroll reveals ───────────
+   Resting state is always the visible one. Only after ScrollReveal mounts
+   (html.reveal-ready) do un-revealed elements take their "before" state, so a
+   failed script never hides content. Each kind of content gets its own move:
+   headings wipe up out of a mask, rows rise, lists cascade, step rules draw,
+   and the reach statement lights up word by word with the scroll. */
+
+/* Headings: a mask wipes upward (negative insets keep italic descenders unclipped) */
+[data-reveal="mask"] {
+  clip-path: inset(-20% -4% -30% -4%);
+  transition: clip-path 1000ms var(--ease-entrance), transform 1000ms var(--ease-entrance);
+}
+.reveal-ready [data-reveal="mask"]:not([data-revealed]) {
+  clip-path: inset(0 -4% 100% -4%);
+  transform: translateY(0.35em);
+}
+
+/* Single blocks: rise and settle */
+[data-reveal="rise"] {
+  transition: opacity 700ms var(--ease-out), transform 900ms var(--ease-entrance);
+  transition-delay: var(--delay, 0ms);
+}
+.reveal-ready [data-reveal="rise"]:not([data-revealed]) {
+  opacity: 0;
+  transform: translateY(18px);
+}
+
+/* Lists: children cascade (short, capped delays) */
+[data-reveal="stagger"] > * {
+  transition: opacity 600ms var(--ease-out), transform 800ms var(--ease-entrance);
+  transition-delay: calc(min(var(--i, 0), 6) * 70ms);
+}
+.reveal-ready [data-reveal="stagger"]:not([data-revealed]) > * {
+  opacity: 0;
+  transform: translateY(14px);
+}
+
+/* Steps: the dark rule above each step draws left to right */
+.step { border-top: 0; position: relative; }
+.step::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: var(--text);
+  transform-origin: left center;
+  transition: transform 1100ms var(--ease-in-out);
+  transition-delay: calc(min(var(--i, 0), 6) * 140ms);
+}
+.reveal-ready [data-reveal="stagger"]:not([data-revealed]) .step::before { transform: scaleX(0); }
+
+/* Figures settle on their final digits without width jitter while counting */
+.event-figure { display: inline-block; min-width: 3ch; }
+
+/* Reach statement: words light up as the paragraph scrolls through the viewport */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .scrub { view-timeline-name: --reach; }
+    .scrub .w {
+      animation: l-word linear both;
+      animation-timeline: --reach;
+      animation-range: cover calc(12% + var(--p) * 34%) cover calc(20% + var(--p) * 34%);
+    }
+  }
+}
+@keyframes l-word { from { opacity: 0.18; } to { opacity: 1; } }
+
+/* Reduced motion: no movement, just a short fade where something appears */
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal], [data-reveal] > *, .step::before {
+    transform: none !important;
+    clip-path: none !important;
+    transition: opacity 300ms ease !important;
+  }
+  .reveal-ready [data-reveal="mask"]:not([data-revealed]) { opacity: 0; }
+}
