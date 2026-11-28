@@ -4,8 +4,8 @@ generator client {
 
 datasource db {
   provider  = "postgresql"
-  url       = env("DATABASE_URL") // pooled connection (runtime)
-  directUrl = env("DIRECT_URL")   // direct connection (migrations)
+  url       = env("DATABASE_URL_POOLED") // pooled connection (runtime)
+  directUrl = env("DATABASE_URL")        // direct connection (migrations)
 }
 
 enum Role {
