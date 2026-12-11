@@ -103,7 +103,8 @@ export async function startSession(user: {
   const cookieStore = await cookies()
   const session = await getIronSession<SessionData>(cookieStore, sessionOptions)
   // Drop anything from a previous session before writing the new identity.
-  session.destroy()
+  // (Not destroy(): iron-session 9 refuses to save a destroyed session.)
+  for (const key of Object.keys(session)) delete (session as unknown as Record<string, unknown>)[key]
   session.userId = user.id
   session.email = user.email
   session.primaryRole = primaryRoleOf(user.roles) ?? ''
