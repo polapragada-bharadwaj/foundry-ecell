@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation'
 import Navbar from '@/components/common/Navbar'
 import Footer from '@/components/common/Footer'
 import Arrow from '@/components/common/Arrow'
-import { ROLE_LABELS, OPPORTUNITY_TYPE_LABELS, STATUS_LABELS, INTENT_LABELS, formatDate, POSTER_ROLES, APPLICANT_ROLES, INTEREST_ROLES } from '@/lib/utils'
+import { ROLE_LABELS, OPPORTUNITY_TYPE_LABELS, STATUS_LABELS, INTENT_LABELS, formatDate, POSTER_ROLES, APPLICANT_ROLES, INTEREST_ROLES, safeHref } from '@/lib/utils'
 
 interface DashboardProps {
   user: {
@@ -461,7 +461,7 @@ export default function DashboardClient({ user, opportunities, requests, applica
                                 <div style={{ fontSize: 12, color: 'var(--text-3)', marginTop: 2 }}>
                                   {a.status === 'INTEREST' ? 'Interested' : 'Applied'} {formatDate(a.createdAt)} ·{' '}
                                   <a href={`mailto:${a.email}`} style={{ color: 'var(--gold-text)', textDecoration: 'none' }}>{a.email}</a>
-                                  {a.linkedinUrl && <> · <a href={a.linkedinUrl} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--gold-text)', textDecoration: 'none' }}>LinkedIn</a></>}
+                                  {safeHref(a.linkedinUrl) && <> · <a href={safeHref(a.linkedinUrl)} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--gold-text)', textDecoration: 'none' }}>LinkedIn</a></>}
                                 </div>
                                 {a.coverNote && (
                                   <p style={{ fontSize: 13, color: 'var(--text-2)', marginTop: 8, fontStyle: 'italic', whiteSpace: 'pre-wrap' }}>&ldquo;{a.coverNote}&rdquo;</p>

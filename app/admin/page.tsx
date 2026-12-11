@@ -15,7 +15,12 @@ export default async function AdminPage() {
 
   const [users, opportunities, pendingOpportunities, adminActions] = await Promise.all([
     prisma.user.findMany({
-      include: { profile: true, roles: true },
+      select: {
+        id: true, email: true, isActive: true, isApproved: true, isAdmin: true, createdAt: true, lastLoginAt: true,
+        profile: { select: { displayName: true } },
+        roles: { select: { role: true, isPrimary: true } },
+        accounts: { select: { provider: true, hostedDomain: true } },
+      },
       orderBy: { createdAt: 'desc' },
     }),
     prisma.opportunity.findMany({
@@ -32,14 +37,19 @@ export default async function AdminPage() {
 
   return (
     <AdminClient
+      currentUserId={session.userId ?? ''}
       users={users.map(u => ({
         id: u.id,
         email: u.email,
         displayName: u.profile?.displayName ?? '',
         isActive: u.isActive,
+        isApproved: u.isApproved,
         isAdmin: u.isAdmin,
-        roles: u.roles.map(r => r.role),
+        roles: [...u.roles].sort((a, b) => Number(b.isPrimary) - Number(a.isPrimary)).map(r => r.role),
         createdAt: u.createdAt.toISOString(),
+        lastLoginAt: u.lastLoginAt?.toISOString() ?? null,
+        signInWith: u.accounts.map(a =>
+          a.provider === 'GOOGLE' ? (a.hostedDomain ? `Google · ${a.hostedDomain}` : 'Google') : 'LinkedIn'),
       }))}
       opportunities={[...opportunities]
         .sort((a, b) => Number(b.status === 'PENDING') - Number(a.status === 'PENDING'))

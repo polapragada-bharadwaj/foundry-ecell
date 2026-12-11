@@ -1,44 +1,30 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import BrandMark from '@/components/common/BrandMark'
 import Arrow from '@/components/common/Arrow'
-import { useRouter } from 'next/navigation'
+import ProviderButtons from '@/components/auth/ProviderButtons'
 import { ROLE_LABELS, ROLE_DESCRIPTIONS } from '@/lib/utils'
+import { SIGN_IN_ERROR_MESSAGES, type SignInError } from '@/lib/access'
 
 const ROLES = ['INVESTOR', 'FOUNDER', 'STUDENT', 'FACULTY', 'ALUMNI', 'PARTNER'] as const
+// Must match CAMPUS_ROLES in lib/access.ts (enforced server-side).
+const CAMPUS = new Set(['STUDENT', 'FACULTY'])
 
 export default function RegisterPage() {
   const [step, setStep] = useState<1 | 2>(1)
   const [role, setRole] = useState('')
-  const [displayName, setDisplayName] = useState('')
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
   const [error, setError] = useState('')
-  const [loading, setLoading] = useState(false)
-  const router = useRouter()
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault()
-    setError('')
-    setLoading(true)
-    try {
-      const res = await fetch('/api/auth/register', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password, displayName, role }),
-      })
-      const data = await res.json()
-      if (!res.ok) { setError(data.error || 'Registration failed.'); return }
-      router.push('/dashboard')
-      router.refresh()
-    } catch {
-      setError('Something went wrong.')
-    } finally {
-      setLoading(false)
-    }
-  }
+  // Errors come back from the OAuth callback as ?error=<code>.
+  useEffect(() => {
+    const code = new URLSearchParams(window.location.search).get('error')
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time read of the URL on mount
+    if (code && code in SIGN_IN_ERROR_MESSAGES) setError(SIGN_IN_ERROR_MESSAGES[code as SignInError])
+  }, [])
+
+  const campus = CAMPUS.has(role)
 
   return (
     <div style={{ minHeight: '100vh', background: 'var(--bg)', padding: '0 0 80px' }}>
@@ -65,11 +51,13 @@ export default function RegisterPage() {
               Choose the role that best describes you. Each journey is tailored to your goals.
             </p>
 
+            {error && <p role="alert" style={{ fontSize: 13.5, color: '#b2453f', marginTop: -32, marginBottom: 32 }}>{error}</p>}
+
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', borderTop: '1px solid var(--rule)', borderLeft: '1px solid var(--rule)' }}>
               {ROLES.map(r => (
                 <button
                   key={r}
-                  onClick={() => { setRole(r); setStep(2) }}
+                  onClick={() => { setRole(r); setError(''); setStep(2) }}
                   style={{
                     textAlign: 'left',
                     padding: '28px 24px',
@@ -107,39 +95,20 @@ export default function RegisterPage() {
             <h1 className="page-title" style={{ marginBottom: 8 }}>Create your account</h1>
             <p className="page-intro" style={{ marginTop: 0, marginBottom: 36 }}>Joining as {ROLE_LABELS[role]}</p>
 
-            <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-              {[
-                { label: 'Full name', key: 'name', type: 'text', value: displayName, setter: setDisplayName, placeholder: 'Your name', auto: 'name' },
-                { label: 'Email', key: 'email', type: 'email', value: email, setter: setEmail, placeholder: 'you@example.com', auto: 'email' },
-                { label: 'Password', key: 'password', type: 'password', value: password, setter: setPassword, placeholder: 'At least 8 characters', auto: 'new-password' },
-              ].map(f => (
-                <div key={f.key} className="field">
-                  <label htmlFor={`reg-${f.key}`}>{f.label}</label>
-                  <input
-                    id={`reg-${f.key}`}
-                    className="input"
-                    autoComplete={f.auto}
-                    type={f.type}
-                    value={f.value}
-                    onChange={e => f.setter(e.target.value)}
-                    required
-                    placeholder={f.placeholder}
-                    minLength={f.key === 'password' ? 8 : undefined}
-                  />
-                </div>
-              ))}
+            <ProviderButtons
+              mode="signup"
+              role={role}
+              providers={campus ? ['google'] : ['google', 'linkedin']}
+              googleLabel={campus ? 'Continue with IIM Trichy Google' : 'Continue with Google'}
+            />
 
-              {error && <p style={{ fontSize: 13, color: '#b2453f' }}>{error}</p>}
+            <p style={{ fontSize: 13.5, color: 'var(--text-2)', lineHeight: 1.55, marginTop: 20 }}>
+              {campus
+                ? 'Use your IIM Trichy email address. Personal Gmail and LinkedIn accounts can’t be used for student or faculty access.'
+                : 'Your account will be reviewed by the E-Cell team before you can use Foundry. We’ll notify you once it’s approved.'}
+            </p>
 
-              <button
-                type="submit"
-                disabled={loading}
-                className="btn btn-primary"
-                style={{ width: '100%', justifyContent: 'center', marginTop: 4 }}
-              >
-                {loading ? 'Creating account…' : 'Create account'}
-              </button>
-            </form>
+            {error && <p role="alert" style={{ fontSize: 13, color: '#b2453f', marginTop: 16 }}>{error}</p>}
           </div>
         )}
       </div>

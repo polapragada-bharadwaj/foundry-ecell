@@ -1,5 +1,4 @@
 import { PrismaClient } from '@prisma/client'
-import bcrypt from 'bcryptjs'
 
 const prisma = new PrismaClient()
 
@@ -7,13 +6,12 @@ async function main() {
   console.log('Seeding database...')
 
   // Admin user
-  const adminHash = await bcrypt.hash('admin1234', 12)
   const admin = await prisma.user.upsert({
     where: { email: 'admin@ecell.iimtrichy.ac.in' },
     update: {},
     create: {
       email: 'admin@ecell.iimtrichy.ac.in',
-      passwordHash: adminHash,
+      isApproved: true,
       isAdmin: true,
       roles: { create: { role: 'ADMIN', isPrimary: true } },
       profile: {
@@ -28,13 +26,12 @@ async function main() {
   console.log('Admin created:', admin.email)
 
   // Sample investor
-  const investorHash = await bcrypt.hash('password123', 12)
   const investor = await prisma.user.upsert({
     where: { email: 'investor@example.com' },
     update: {},
     create: {
       email: 'investor@example.com',
-      passwordHash: investorHash,
+      isApproved: true,
       roles: { create: { role: 'INVESTOR', isPrimary: true } },
       profile: {
         create: {
@@ -49,13 +46,12 @@ async function main() {
   })
 
   // Sample founder
-  const founderHash = await bcrypt.hash('password123', 12)
   const founder = await prisma.user.upsert({
     where: { email: 'founder@example.com' },
     update: {},
     create: {
       email: 'founder@example.com',
-      passwordHash: founderHash,
+      isApproved: true,
       roles: { create: { role: 'FOUNDER', isPrimary: true } },
       profile: {
         create: {
@@ -70,13 +66,12 @@ async function main() {
   })
 
   // Sample student
-  const studentHash = await bcrypt.hash('password123', 12)
   const student = await prisma.user.upsert({
     where: { email: 'student@iimtrichy.ac.in' },
     update: {},
     create: {
       email: 'student@iimtrichy.ac.in',
-      passwordHash: studentHash,
+      isApproved: true,
       roles: { create: { role: 'STUDENT', isPrimary: true } },
       profile: {
         create: {

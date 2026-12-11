@@ -45,7 +45,7 @@ export async function POST(req: NextRequest) {
   }
 
   const target = await prisma.user.findUnique({ where: { id: toUserId } })
-  if (!target || !target.isActive) return NextResponse.json({ error: 'User not found.' }, { status: 404 })
+  if (!target || !target.isActive || !target.isApproved) return NextResponse.json({ error: 'User not found.' }, { status: 404 })
 
   // One open request per pair at a time, in either direction.
   const pending = await prisma.collaborationRequest.findFirst({

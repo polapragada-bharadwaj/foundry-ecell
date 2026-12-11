@@ -173,3 +173,14 @@ export function openListingWhere() {
 export function displayStatus(opportunity: { status: string; deadline: Date | string | null }): string {
   return opportunity.status === 'ACTIVE' && isExpired(opportunity.deadline) ? 'EXPIRED' : opportunity.status
 }
+
+/** Only http(s) links reach an href; anything else (javascript:, data:) renders as no link. */
+export function safeHref(url: string | null | undefined): string | undefined {
+  if (!url) return undefined
+  try {
+    const u = new URL(url)
+    return u.protocol === 'https:' || u.protocol === 'http:' ? u.toString() : undefined
+  } catch {
+    return undefined
+  }
+}

@@ -14,6 +14,7 @@ export async function GET(req: NextRequest) {
   const users = await prisma.user.findMany({
     where: {
       isActive: true,
+      isApproved: true,
       // Search and the public-profile filter live in ONE profile clause; spreading a
       // second `profile` key would overwrite isPublic and expose private profiles.
       profile: {

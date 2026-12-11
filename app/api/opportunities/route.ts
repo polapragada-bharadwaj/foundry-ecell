@@ -54,8 +54,26 @@ export async function POST(req: NextRequest) {
     )
   }
 
-  const body = await req.json()
-  const { title, description, type, targetRoles, deadline, organisation, location, compensation } = body
+  const body = await req.json().catch(() => null)
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 })
+  }
+  const str = (v: unknown, max: number) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : undefined)
+  const title = str(body.title, 200)
+  const description = str(body.description, 10_000)
+  const organisation = str(body.organisation, 200)
+  const location = str(body.location, 200)
+  const compensation = str(body.compensation, 200)
+  const { type, targetRoles, deadline } = body
+
+  const validRoles = new Set<string>(Object.values(Role))
+  if (targetRoles !== undefined && (!Array.isArray(targetRoles) || !targetRoles.every(r => typeof r === 'string' && validRoles.has(r)))) {
+    return NextResponse.json({ error: 'targetRoles must be an array of valid roles.' }, { status: 400 })
+  }
+  const deadlineDate = deadline ? new Date(String(deadline)) : null
+  if (deadlineDate && Number.isNaN(deadlineDate.getTime())) {
+    return NextResponse.json({ error: 'deadline must be a valid date.' }, { status: 400 })
+  }
 
   if (!title || !description || !type) {
     return NextResponse.json({ error: 'Title, description and type are required.' }, { status: 400 })
@@ -90,7 +108,7 @@ export async function POST(req: NextRequest) {
         ? [investmentCounterpart(primaryRole)]
         : Array.isArray(targetRoles) ? targetRoles : []) as Role[],
       status: session.isAdmin ? 'ACTIVE' : 'PENDING',
-      deadline: deadline ? new Date(deadline) : null,
+      deadline: deadlineDate,
       organisation,
       location,
       compensation,

@@ -5,7 +5,7 @@ import Link from 'next/link'
 import Navbar from '@/components/common/Navbar'
 import Footer from '@/components/common/Footer'
 import PageHeader from '@/components/common/PageHeader'
-import { ROLE_LABELS, formatDate } from '@/lib/utils'
+import { ROLE_LABELS, formatDate, safeHref } from '@/lib/utils'
 import type { Connection } from '@/lib/connections'
 
 const ROLES = ['INVESTOR', 'FOUNDER', 'STUDENT', 'FACULTY', 'ALUMNI', 'PARTNER']
@@ -92,8 +92,8 @@ export default function NetworkClient({ connections }: { connections: Connection
                       </div>
                       <div className="data-cell" style={{ display: 'grid', gap: 4 }}>
                         <a href={`mailto:${c.email}`} style={{ color: 'var(--text)', fontWeight: 600, overflowWrap: 'anywhere' }}>{c.email}</a>
-                        {c.linkedinUrl && <a href={c.linkedinUrl} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--text)' }}>LinkedIn</a>}
-                        {c.websiteUrl && <a href={c.websiteUrl} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--text)' }}>Website</a>}
+                        {safeHref(c.linkedinUrl) && <a href={safeHref(c.linkedinUrl)} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--text)' }}>LinkedIn</a>}
+                        {safeHref(c.websiteUrl) && <a href={safeHref(c.websiteUrl)} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--text)' }}>Website</a>}
                         {c.location && <span style={{ color: 'var(--text-3)' }}>{c.location}</span>}
                       </div>
                     </li>

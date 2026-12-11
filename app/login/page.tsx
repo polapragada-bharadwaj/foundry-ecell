@@ -1,38 +1,11 @@
-'use client'
-
-import { useState } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
 import BrandMark from '@/components/common/BrandMark'
-import Arrow from '@/components/common/Arrow'
+import ProviderButtons from '@/components/auth/ProviderButtons'
+import { SIGN_IN_ERROR_MESSAGES, type SignInError } from '@/lib/access'
 
-export default function LoginPage() {
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [error, setError] = useState('')
-  const [loading, setLoading] = useState(false)
-  const router = useRouter()
-
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault()
-    setError('')
-    setLoading(true)
-    try {
-      const res = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
-      })
-      const data = await res.json().catch(() => ({}))
-      if (!res.ok) { setError(data.error || 'Sign-in failed. Check your email and password and try again.'); return }
-      router.push('/dashboard')
-      router.refresh()
-    } catch {
-      setError('You appear to be offline. Check your connection and try again.')
-    } finally {
-      setLoading(false)
-    }
-  }
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+  const { error } = await searchParams
+  const message = error && error in SIGN_IN_ERROR_MESSAGES ? SIGN_IN_ERROR_MESSAGES[error as SignInError] : null
 
   return (
     <div className="auth-shell">
@@ -60,23 +33,17 @@ export default function LoginPage() {
         <div className="auth-form-wrap">
           <h2 className="auth-form-title">Sign in to Foundry</h2>
 
-          <form onSubmit={handleSubmit} className="auth-form" noValidate={false}>
-            <div className="field">
-              <label htmlFor="email">Email</label>
-              <input id="email" className="input" type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} required placeholder="you@example.com" />
-            </div>
+          <ProviderButtons mode="login" />
 
-            <div className="field">
-              <label htmlFor="password">Password</label>
-              <input id="password" className="input" type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} required />
-            </div>
+          {message && <p role="alert" className="field-error" style={{ marginTop: 16 }}>{message}</p>}
 
-            {error && <p role="alert" className="field-error">{error}</p>}
+          <p style={{ fontSize: 13.5, color: 'var(--text-2)', lineHeight: 1.55, marginTop: 24 }}>
+            Students and faculty: use Google with your IIM Trichy email address.
+          </p>
 
-            <button type="submit" disabled={loading} className="btn btn-primary auth-submit">
-              {loading ? 'Signing in…' : <>Sign in <Arrow /></>}
-            </button>
-          </form>
+          <p style={{ fontSize: 12.5, color: 'var(--text-3)', lineHeight: 1.55, marginTop: 16 }}>
+            By continuing you agree to the <Link href="/terms">Terms</Link> and <Link href="/privacy">Privacy Policy</Link>.
+          </p>
 
           <p className="auth-switch">
             No account? <Link href="/register">Join the network</Link>

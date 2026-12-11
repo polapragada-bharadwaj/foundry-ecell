@@ -5,7 +5,7 @@ import Link from 'next/link'
 import Navbar from '@/components/common/Navbar'
 import Footer from '@/components/common/Footer'
 import PageHeader from '@/components/common/PageHeader'
-import { ROLE_LABELS, INTENT_LABELS } from '@/lib/utils'
+import { ROLE_LABELS, INTENT_LABELS, safeHref } from '@/lib/utils'
 
 interface Person {
   id: string
@@ -145,10 +145,10 @@ export default function PeopleClient({
                         <p className="data-meta" style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 16px' }}>
                           {person.location && <span>{person.location}</span>}
                           {person.linkedinUrl && (
-                            <a href={person.linkedinUrl} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--text)' }}>LinkedIn</a>
+                            <a href={safeHref(person.linkedinUrl)} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--text)' }}>LinkedIn</a>
                           )}
                           {person.websiteUrl && (
-                            <a href={person.websiteUrl} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--text)' }}>Website</a>
+                            <a href={safeHref(person.websiteUrl)} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--text)' }}>Website</a>
                           )}
                         </p>
                       )}

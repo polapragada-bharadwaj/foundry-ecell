@@ -28,6 +28,7 @@ export default async function PeoplePage({
   const users = await prisma.user.findMany({
     where: {
       isActive: true,
+      isApproved: true,
       profile: { isPublic: true },
       ...(viewerId ? { id: { not: viewerId } } : {}), // don't list yourself
     },

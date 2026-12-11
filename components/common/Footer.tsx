@@ -30,7 +30,11 @@ export default function Footer() {
         </div>
         <div className="site-footer-base">
           <span>Entrepreneurship Cell, IIM Tiruchirappalli</span>
-          <span>Stakeholder collaboration portal · Foundry</span>
+          <span>
+            Stakeholder collaboration portal · Foundry ·{' '}
+            <Link href="/privacy" className="nav-link">Privacy</Link> ·{' '}
+            <Link href="/terms" className="nav-link">Terms</Link>
+          </span>
         </div>
       </div>
     </footer>

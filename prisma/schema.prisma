@@ -63,14 +63,20 @@ enum RequestStatus {
 }
 
 model User {
-  id           String   @id @default(cuid())
-  email        String   @unique
-  passwordHash String
-  isActive     Boolean  @default(true)
-  isAdmin      Boolean  @default(false)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id             String    @id @default(cuid())
+  email          String    @unique
+  isActive       Boolean   @default(true)
+  // Campus accounts (verified university Google) are approved on sign-up;
+  // external accounts wait for an admin.
+  isApproved     Boolean   @default(false)
+  isAdmin        Boolean   @default(false)
+  // Bumped to revoke every existing session (deactivation, role change, ...).
+  sessionVersion Int       @default(0)
+  lastLoginAt    DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
 
+  accounts             Account[]
   roles                UserRole[]
   profile              Profile?
   opportunitiesCreated Opportunity[]
@@ -79,6 +85,29 @@ model User {
   requestsReceived     CollaborationRequest[] @relation("RequestTo")
   notifications        Notification[]
   adminActions         AdminAction[]
+}
+
+enum AuthProvider {
+  GOOGLE
+  LINKEDIN
+}
+
+// A sign-in identity (Google or LinkedIn) linked to a user.
+model Account {
+  id                String       @id @default(cuid())
+  userId            String
+  provider          AuthProvider
+  providerAccountId String       // the provider's stable `sub`
+  email             String
+  // Google Workspace domain (`hd` claim) - proves a university-managed account.
+  hostedDomain      String?
+  createdAt         DateTime     @default(now())
+  lastUsedAt        DateTime     @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
 }
 
 model UserRole {

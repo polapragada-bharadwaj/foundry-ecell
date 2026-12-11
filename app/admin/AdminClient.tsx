@@ -6,10 +6,16 @@ import Link from 'next/link'
 import Navbar from '@/components/common/Navbar'
 import Footer from '@/components/common/Footer'
 import Description from '@/components/common/Description'
-import { ROLE_LABELS, OPPORTUNITY_TYPE_LABELS, STATUS_LABELS, formatDate } from '@/lib/utils'
+import { ROLE_LABELS, OPPORTUNITY_TYPE_LABELS, STATUS_LABELS, formatDate, safeHref } from '@/lib/utils'
 
 interface AdminProps {
-  users: Array<{ id: string; email: string; displayName: string; isActive: boolean; isAdmin: boolean; roles: string[]; createdAt: string }>
+  currentUserId: string
+  users: Array<{
+    id: string; email: string; displayName: string; isActive: boolean; isApproved: boolean; isAdmin: boolean
+    roles: string[]; createdAt: string; lastLoginAt: string | null
+    /** e.g. ["Google · iimtrichy.ac.in", "LinkedIn"] */
+    signInWith: string[]
+  }>
   opportunities: Array<{
     id: string; title: string; type: string; status: string; createdBy: string; applicationCount: number; createdAt: string
     description: string; targetRoles: string[]; organisation: string; location: string; compensation: string; deadline: string | null
@@ -29,16 +35,39 @@ const STATUS_COLOR: Record<string, string> = {
   EXPIRED: 'var(--text-3)',
 }
 
-export default function AdminClient({ users, opportunities, pendingCount, actions }: AdminProps) {
+const ASSIGNABLE_ROLES = ['STUDENT', 'FACULTY', 'ALUMNI', 'INVESTOR', 'FOUNDER', 'PARTNER', 'ADMIN']
+
+export default function AdminClient({ currentUserId, users, opportunities, pendingCount, actions }: AdminProps) {
   const [tab, setTab] = useState<Tab>('overview')
   const [loading, setLoading] = useState<string | null>(null)
   const router = useRouter()
 
-  async function toggleUser(userId: string, isActive: boolean) {
+  const [userError, setUserError] = useState<{ id: string; msg: string } | null>(null)
+  const pendingUsers = users.filter(u => u.isActive && !u.isApproved && !u.isAdmin)
+  // Waiting-for-approval accounts first, so they are not missed.
+  const sortedUsers = [...users].sort((a, b) => Number(pendingUsers.includes(b)) - Number(pendingUsers.includes(a)))
+
+  async function userAction(userId: string, payload: Record<string, unknown>, confirmText?: string) {
+    if (confirmText && !window.confirm(confirmText)) return
     setLoading(userId)
-    await fetch('/api/admin/users', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId, isActive: !isActive }) })
-    setLoading(null)
-    router.refresh()
+    setUserError(null)
+    try {
+      const res = await fetch('/api/admin/users', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId, ...payload }),
+      })
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}))
+        setUserError({ id: userId, msg: data.error || 'That didn’t save. Try again.' })
+        return
+      }
+      router.refresh()
+    } catch {
+      setUserError({ id: userId, msg: 'You appear to be offline. Try again when connected.' })
+    } finally {
+      setLoading(null)
+    }
   }
 
   // Pending listings start expanded so the full submission is in front of the
@@ -136,6 +165,17 @@ export default function AdminClient({ users, opportunities, pendingCount, action
                 ))}
               </div>
 
+              {pendingUsers.length > 0 && (
+                <div style={{ padding: '20px 24px', border: '1px solid var(--gold)', background: 'var(--gold-dim)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+                  <span style={{ fontSize: 14, color: 'var(--gold-text)' }}>
+                    {pendingUsers.length} account{pendingUsers.length > 1 ? 's' : ''} waiting for approval
+                  </span>
+                  <button className="btn btn-primary" style={{ fontSize: 12 }} onClick={() => setTab('users')}>
+                    Review accounts
+                  </button>
+                </div>
+              )}
+
               {pendingCount > 0 && (
                 <div style={{ padding: '20px 24px', border: '1px solid var(--gold)', background: 'var(--gold-dim)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span style={{ fontSize: 14, color: 'var(--gold-text)' }}>
@@ -157,34 +197,79 @@ export default function AdminClient({ users, opportunities, pendingCount, action
               </h2>
 
               {/* Header */}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 160px 120px 100px', gap: 24, padding: '0 0 12px', borderBottom: '1px solid var(--rule)' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 170px 110px 230px', gap: 24, padding: '0 0 12px', borderBottom: '1px solid var(--rule)' }}>
                 <span className="label">User</span>
-                <span className="label">Roles</span>
+                <span className="label">Role</span>
                 <span className="label">Joined</span>
-                <span className="label">Action</span>
+                <span className="label">Access</span>
               </div>
 
-              {users.map(user => (
-                <div key={user.id} className="hover-row" style={{ display: 'grid', gridTemplateColumns: '1fr 160px 120px 100px', gap: 24, padding: '20px 0', borderBottom: '1px solid var(--rule)', alignItems: 'center', opacity: user.isActive ? 1 : 0.4 }}>
-                  <div>
-                    <div style={{ fontSize: 14, fontWeight: 500 }}>
-                      {user.displayName || user.email}
-                      {user.isAdmin && <span style={{ fontSize: 12, color: 'var(--gold-text)', marginLeft: 8, border: '1px solid var(--gold)40', padding: '1px 6px', borderRadius: 2 }}>ADMIN</span>}
+              {sortedUsers.map(user => {
+                const isSelf = user.id === currentUserId
+                const pending = pendingUsers.includes(user)
+                const busy = loading === user.id
+                return (
+                <div key={user.id} className="hover-row" style={{ padding: '20px 0', borderBottom: '1px solid var(--rule)', opacity: user.isActive ? 1 : 0.5 }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 170px 110px 230px', gap: 24, alignItems: 'center' }}>
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ fontSize: 14, fontWeight: 500 }}>
+                        {user.displayName || user.email}
+                        {user.isAdmin && <span style={{ fontSize: 12, color: 'var(--gold-text)', marginLeft: 8, border: '1px solid var(--gold)40', padding: '1px 6px', borderRadius: 2 }}>ADMIN</span>}
+                        {pending && <span style={{ fontSize: 12, color: 'var(--gold-text)', marginLeft: 8 }}>· Awaiting approval</span>}
+                        {!user.isActive && <span style={{ fontSize: 12, color: '#b2453f', marginLeft: 8 }}>· Deactivated</span>}
+                      </div>
+                      <div style={{ fontSize: 12, color: 'var(--text-3)', marginTop: 2, overflowWrap: 'anywhere' }}>{user.email}</div>
+                      <div style={{ fontSize: 12, color: 'var(--text-3)', marginTop: 2 }}>
+                        {user.signInWith.length ? `Signs in with ${user.signInWith.join(', ')}` : 'Has not signed in since passwords were removed'}
+                      </div>
                     </div>
-                    <div style={{ fontSize: 12, color: 'var(--text-3)', marginTop: 2 }}>{user.email}</div>
+                    <select
+                      className="input"
+                      aria-label={`Role for ${user.displayName || user.email}`}
+                      style={{ fontSize: 12, padding: '6px 8px' }}
+                      value={user.roles[0] ?? ''}
+                      disabled={busy}
+                      onChange={e => userAction(user.id, { action: 'setRole', role: e.target.value },
+                        `Change ${user.displayName || user.email} to ${ROLE_LABELS[e.target.value] ?? e.target.value}? They will be signed out.`)}
+                    >
+                      {ASSIGNABLE_ROLES.map(r => <option key={r} value={r}>{ROLE_LABELS[r] ?? r}</option>)}
+                    </select>
+                    <div style={{ fontSize: 12, color: 'var(--text-3)' }}>{formatDate(user.createdAt)}</div>
+                    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                      {busy ? <span style={{ fontSize: 12, color: 'var(--text-3)' }}>Saving…</span> : pending ? (
+                        <>
+                          <button className="btn btn-primary" style={{ fontSize: 11 }} onClick={() => userAction(user.id, { action: 'approve' })}>Approve</button>
+                          <button className="btn btn-ghost" style={{ fontSize: 11, color: '#b2453f', borderColor: 'rgba(178,69,63,0.3)' }}
+                            onClick={() => userAction(user.id, { action: 'reject' }, `Reject ${user.email}? Their account will be deactivated.`)}>Reject</button>
+                        </>
+                      ) : isSelf ? (
+                        <span style={{ fontSize: 12, color: 'var(--text-3)' }}>You</span>
+                      ) : (
+                        <>
+                          <button
+                            className="btn btn-ghost"
+                            style={{ fontSize: 11, color: user.isActive ? '#b2453f' : '#1f7a4d', borderColor: user.isActive ? 'rgba(178,69,63,0.3)' : 'rgba(31,122,77,0.3)' }}
+                            onClick={() => userAction(user.id, { action: 'setActive', isActive: !user.isActive },
+                              user.isActive ? `Deactivate ${user.email}? They will be signed out everywhere.` : undefined)}
+                          >
+                            {user.isActive ? 'Deactivate' : 'Activate'}
+                          </button>
+                          <button
+                            className="btn btn-ghost"
+                            style={{ fontSize: 11 }}
+                            onClick={() => userAction(user.id, { action: 'setAdmin', isAdmin: !user.isAdmin },
+                              user.isAdmin ? `Remove admin rights from ${user.email}?` : `Make ${user.email} an admin? Admins can approve users and change roles.`)}
+                          >
+                            {user.isAdmin ? 'Remove admin' : 'Make admin'}
+                          </button>
+                        </>
+                      )}
+                    </div>
                   </div>
-                  <div style={{ fontSize: 12, color: 'var(--text-2)' }}>{user.roles.map(r => ROLE_LABELS[r] ?? r).join(', ')}</div>
-                  <div style={{ fontSize: 12, color: 'var(--text-3)' }}>{formatDate(user.createdAt)}</div>
-                  <button
-                    className="btn btn-ghost"
-                    style={{ fontSize: 11, color: user.isActive ? '#b2453f' : '#1f7a4d', borderColor: user.isActive ? 'rgba(178,69,63,0.3)' : 'rgba(31,122,77,0.3)' }}
-                    disabled={loading === user.id}
-                    onClick={() => toggleUser(user.id, user.isActive)}
-                  >
-                    {loading === user.id ? '…' : user.isActive ? 'Deactivate' : 'Activate'}
-                  </button>
+                  {userError?.id === user.id && <p role="alert" style={{ fontSize: 12, color: '#b2453f', marginTop: 8 }}>{userError.msg}</p>}
                 </div>
-              ))}
+                )
+              })}
             </div>
           )}
 
@@ -248,7 +333,7 @@ export default function AdminClient({ users, opportunities, pendingCount, action
                               </div>
                               <div>
                                 <a href={`mailto:${opp.poster.email}`} style={{ color: 'var(--text)' }}>{opp.poster.email}</a>
-                                {opp.poster.linkedinUrl && <> · <a href={opp.poster.linkedinUrl} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--text)' }}>LinkedIn</a></>}
+                                {safeHref(opp.poster.linkedinUrl) && <> · <a href={safeHref(opp.poster.linkedinUrl)} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--text)' }}>LinkedIn</a></>}
                               </div>
                               <div style={{ color: 'var(--text-3)' }}>
                                 Member since {formatDate(opp.poster.joined)}{!opp.poster.isActive && ' · account deactivated'}
